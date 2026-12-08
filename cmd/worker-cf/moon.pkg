@@ -1,0 +1,26 @@
+import {
+  "moonbitlang/core/async/js_async",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/encoding/utf8",
+  "unmbt/ciallo",
+  "unmbt/ciallo-driver-d1" @driver_d1,
+  "unmbt/ciallo-js" @ciallo_js,
+  "unmbt/ciallo-orm/driver",
+  "unmbt/ciallo-orm/query" @orm_query,
+  "unmbt/ciallo-orm/plugin" @orm_plugin,
+  "unmbt/ciallo-ssr" @ssr,
+  "unmbt/flow-board/packages/app",
+  "unmbt/flow-board/packages/ports",
+}
+
+supported_targets = "-all+js"
+
+pkgtype(kind: "foreign_library")
+
+options(
+  "allow-experimental-packages": [
+    "moonbitlang/core/async",
+    "moonbitlang/core/async/js_async",
+  ],
+  link: { "js": { "format": "esm" } },
+)

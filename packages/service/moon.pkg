@@ -1,0 +1,15 @@
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/string",
+  "unmbt/ciallo",
+  "unmbt/ciallo/schema",
+  "unmbt/ciallo-id" @ciallo_id,
+  "unmbt/ciallo-orm/query" @orm_query,
+  "unmbt/ciallo-security" @security,
+  "unmbt/flow-board/packages/contract",
+  "unmbt/flow-board/packages/domain",
+  "unmbt/flow-board/packages/ports",
+  "unmbt/flow-board/packages/repo",
+}
+
+supported_targets = "-all+native+js"

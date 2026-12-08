@@ -1,0 +1,31 @@
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+  "unmbt/webstd/http",
+  "unmbt/ciallo-driver-sqlite" @driver_sqlite,
+  "unmbt/ciallo-migrate" @migrate,
+  "unmbt/ciallo-orm/driver",
+  "unmbt/ciallo-orm/query" @orm_query,
+  "unmbt/ciallo-ssr" @ssr,
+  "unmbt/ciallo-ssr-qjs" @ssr_qjs,
+  "unmbt/ciallo-static" @static,
+  "unmbt/ciallo-native" @ciallo_native,
+  "unmbt/flow-board/packages/app",
+  "unmbt/flow-board/packages/ports",
+  "unmbt/flow-board/packages/repo",
+}
+
+supported_targets = "-all+native"
+
+pkgtype(kind: "executable")
+
+options(
+  "allow-experimental-packages": [
+    "moonbitlang/core/async",
+    "moonbitlang/core/async/fs",
+  ],
+  "native-stub": [ "qjs_bundle.gen.c" ],
+)

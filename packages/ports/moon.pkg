@@ -1,0 +1,6 @@
+import {
+  "moonbitlang/core/debug",
+  "unmbt/ciallo/runtime",
+}
+
+supported_targets = "-all+native+js"

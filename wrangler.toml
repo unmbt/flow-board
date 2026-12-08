@@ -1,0 +1,30 @@
+name = "flow-board"
+main = "cmd/worker-cf/worker.mjs"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+upload_source_maps = true
+
+[observability]
+enabled = true
+
+[assets]
+directory = "frontend/dist/client"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/openapi.json", "/docs", "/healthz", "/readyz", "/metrics"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "flow-board-db"
+database_id = "bd2d4714-a7ee-4950-abeb-6edc29ad098c"
+migrations_dir = "migrations"
+
+# R2 附件存储默认不启用；如需开启附件上传下载，请在 Cloudflare 创建 R2 桶后取消注释：
+# [[r2_buckets]]
+# binding = "BLOBS"
+# bucket_name = "flow-board-blobs"
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+FLOWBOARD_ENV = "production"

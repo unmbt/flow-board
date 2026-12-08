@@ -1,0 +1,3 @@
+FLOWBOARD_ENV=development
+SESSION_SECRET=flowboard-local-dev-session-secret-32bytes
+CSRF_SECRET=flowboard-local-dev-csrf-secret-32bytes

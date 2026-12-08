@@ -1,0 +1,4527 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FlowBoard API",
+    "version": "0.1.0",
+    "description": "Lightweight multi-user todo and shared Kanban workspace on unmbt/ciallo"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Service health check for SSR loopback and monitoring",
+        "tags": [
+          "system"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "getHealth",
+          "method": "GET",
+          "path": "/api/v1/health"
+        }
+      }
+    },
+    "/api/v1/auth/csrf": {
+      "get": {
+        "operationId": "getCsrfToken",
+        "summary": "Issue a signed CSRF cookie and return the matching token",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsrfTokenResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "getCsrfToken",
+          "method": "GET",
+          "path": "/api/v1/auth/csrf"
+        }
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "operationId": "registerUser",
+        "summary": "Register a new user and initialize Inbox + 4 onboarding cards",
+        "tags": [
+          "auth"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileDto"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "registerUser",
+          "method": "POST",
+          "path": "/api/v1/auth/register"
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "loginUser",
+        "summary": "Authenticate user and rotate encrypted session cookie",
+        "tags": [
+          "auth"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileDto"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "loginUser",
+          "method": "POST",
+          "path": "/api/v1/auth/login"
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "logoutUser",
+        "summary": "Destroy encrypted session cookie",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "logoutUser",
+          "method": "POST",
+          "path": "/api/v1/auth/logout"
+        }
+      }
+    },
+    "/api/v1/bootstrap": {
+      "get": {
+        "operationId": "getBootstrap",
+        "summary": "Fetch authenticated workspace bootstrap data (user, counts, sidebar)",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BootstrapResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "getBootstrap",
+          "method": "GET",
+          "path": "/api/v1/bootstrap"
+        }
+      }
+    },
+    "/api/v1/me": {
+      "patch": {
+        "operationId": "updateProfile",
+        "summary": "Update current user display name, avatar color, and timezone",
+        "tags": [
+          "auth"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileDto"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "updateProfile",
+          "method": "PATCH",
+          "path": "/api/v1/me"
+        }
+      }
+    },
+    "/api/v1/invites/{token}/preview": {
+      "get": {
+        "operationId": "previewInvite",
+        "summary": "Publicly preview invite project name, role, and expiry",
+        "tags": [
+          "invites"
+        ],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitePreviewResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "previewInvite",
+          "method": "GET",
+          "path": "/api/v1/invites/:token/preview"
+        }
+      }
+    },
+    "/api/v1/views/inbox": {
+      "get": {
+        "operationId": "getInboxView",
+        "summary": "Get user personal Inbox tasks",
+        "tags": [
+          "focus"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxViewResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "getInboxView",
+          "method": "GET",
+          "path": "/api/v1/views/inbox"
+        }
+      }
+    },
+    "/api/v1/views/today": {
+      "get": {
+        "operationId": "getTodayView",
+        "summary": "Aggregate overdue, due-today, and planned-today tasks across all visible spaces",
+        "tags": [
+          "focus"
+        ],
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayViewResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "getTodayView",
+          "method": "GET",
+          "path": "/api/v1/views/today"
+        }
+      }
+    },
+    "/api/v1/views/upcoming": {
+      "get": {
+        "operationId": "getUpcomingView",
+        "summary": "Get upcoming scheduled tasks grouped by date",
+        "tags": [
+          "focus"
+        ],
+        "parameters": [
+          {
+            "name": "from_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpcomingViewResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "getUpcomingView",
+          "method": "GET",
+          "path": "/api/v1/views/upcoming"
+        }
+      }
+    },
+    "/api/v1/views/created-by-me": {
+      "get": {
+        "operationId": "getCreatedByMeView",
+        "summary": "List tasks created by the current user across visible spaces",
+        "tags": [
+          "focus"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include_completed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedByMeResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "getCreatedByMeView",
+          "method": "GET",
+          "path": "/api/v1/views/created-by-me"
+        }
+      }
+    },
+    "/api/v1/templates": {
+      "get": {
+        "operationId": "listTemplates",
+        "summary": "List built-in project templates",
+        "tags": [
+          "projects"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateListResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "listTemplates",
+          "method": "GET",
+          "path": "/api/v1/templates"
+        }
+      }
+    },
+    "/api/v1/projects": {
+      "post": {
+        "operationId": "createProject",
+        "summary": "Create a private list or shared project (optionally from a template)",
+        "tags": [
+          "projects"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProjectReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectBoardResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "createProject",
+          "method": "POST",
+          "path": "/api/v1/projects"
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/board": {
+      "get": {
+        "operationId": "getProjectBoard",
+        "summary": "Get project board columns, filtered/sorted tasks, members, and tags",
+        "tags": [
+          "projects"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "only_mine",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "only_overdue",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "assignee_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647,
+              "format": "int32"
+            }
+          },
+          {
+            "name": "tag_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hide_completed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectBoardResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "getProjectBoard",
+          "method": "GET",
+          "path": "/api/v1/projects/:project_id/board"
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}": {
+      "patch": {
+        "operationId": "updateProject",
+        "summary": "Update shared project metadata (Owner only)",
+        "tags": [
+          "projects"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProjectReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "updateProject",
+          "method": "PATCH",
+          "path": "/api/v1/projects/:project_id"
+        }
+      },
+      "delete": {
+        "operationId": "deleteProject",
+        "summary": "Soft-delete a project into the 30-day trash (Owner only)",
+        "tags": [
+          "projects"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedProjectResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "deleteProject",
+          "method": "DELETE",
+          "path": "/api/v1/projects/:project_id"
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/preferences": {
+      "patch": {
+        "operationId": "updateProjectPreferences",
+        "summary": "Update current user's star, pin, and sidebar sort position for a project",
+        "tags": [
+          "projects"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProjectPreferencesReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "updateProjectPreferences",
+          "method": "PATCH",
+          "path": "/api/v1/projects/:project_id/preferences"
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/transfer-ownership": {
+      "post": {
+        "operationId": "transferOwnership",
+        "summary": "Transfer project ownership to another member (Owner only)",
+        "tags": [
+          "projects"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferOwnershipReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "transferOwnership",
+          "method": "POST",
+          "path": "/api/v1/projects/:project_id/transfer-ownership"
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/columns": {
+      "post": {
+        "operationId": "createColumn",
+        "summary": "Create a custom workflow column",
+        "tags": [
+          "columns"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateColumnReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColumnDto"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "createColumn",
+          "method": "POST",
+          "path": "/api/v1/projects/:project_id/columns"
+        }
+      }
+    },
+    "/api/v1/columns/{column_id}": {
+      "patch": {
+        "operationId": "updateColumn",
+        "summary": "Update column name, color, WIP limit (nullable), or position",
+        "tags": [
+          "columns"
+        ],
+        "parameters": [
+          {
+            "name": "column_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateColumnReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColumnDto"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "updateColumn",
+          "method": "PATCH",
+          "path": "/api/v1/columns/:column_id"
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/tags": {
+      "post": {
+        "operationId": "createTag",
+        "summary": "Create a colored project tag",
+        "tags": [
+          "tags"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTagReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagDto"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "createTag",
+          "method": "POST",
+          "path": "/api/v1/projects/:project_id/tags"
+        }
+      }
+    },
+    "/api/v1/tags/{tag_id}": {
+      "patch": {
+        "operationId": "updateTag",
+        "summary": "Rename or recolor a project tag",
+        "tags": [
+          "tags"
+        ],
+        "parameters": [
+          {
+            "name": "tag_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTagReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagDto"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "updateTag",
+          "method": "PATCH",
+          "path": "/api/v1/tags/:tag_id"
+        }
+      },
+      "delete": {
+        "operationId": "deleteTag",
+        "summary": "Delete a project tag",
+        "tags": [
+          "tags"
+        ],
+        "parameters": [
+          {
+            "name": "tag_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "deleteTag",
+          "method": "DELETE",
+          "path": "/api/v1/tags/:tag_id"
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/tasks": {
+      "post": {
+        "operationId": "createTask",
+        "summary": "Create a task in a project (title-only 1s quick add supported)",
+        "tags": [
+          "tasks"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTaskReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskCardDto"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "createTask",
+          "method": "POST",
+          "path": "/api/v1/projects/:project_id/tasks"
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/archived-done": {
+      "get": {
+        "operationId": "listArchivedDoneTasks",
+        "summary": "List completed tasks older than 7 days (collapsed by default)",
+        "tags": [
+          "tasks"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TaskCardDto"
+                      }
+                    },
+                    "next_cursor": {
+                      "type": "string"
+                    },
+                    "has_more": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "items",
+                    "has_more"
+                  ],
+                  "x-ciallo-schema-id": "ciallo.CursorPage<TaskCardDto>"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "listArchivedDoneTasks",
+          "method": "GET",
+          "path": "/api/v1/projects/:project_id/archived-done"
+        }
+      }
+    },
+    "/api/v1/tasks/{task_id}": {
+      "get": {
+        "operationId": "getTaskDetail",
+        "summary": "Get full task detail for the right-hand non-blocking drawer",
+        "tags": [
+          "tasks"
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskDetailResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "getTaskDetail",
+          "method": "GET",
+          "path": "/api/v1/tasks/:task_id"
+        }
+      },
+      "patch": {
+        "operationId": "updateTask",
+        "summary": "Update task fields with optimistic version lock and edit-lock guard",
+        "tags": [
+          "tasks"
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTaskReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskDetailResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "updateTask",
+          "method": "PATCH",
+          "path": "/api/v1/tasks/:task_id"
+        }
+      },
+      "delete": {
+        "operationId": "deleteTask",
+        "summary": "Soft-delete task into 30-day trash (5s undo supported)",
+        "tags": [
+          "tasks"
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedTaskResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "deleteTask",
+          "method": "DELETE",
+          "path": "/api/v1/tasks/:task_id"
+        }
+      }
+    },
+    "/api/v1/tasks/{task_id}/toggle-complete": {
+      "post": {
+        "operationId": "toggleTaskComplete",
+        "summary": "Toggle completion with bidirectional Done-column synchronization",
+        "tags": [
+          "tasks"
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToggleCompleteReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskCardDto"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "toggleTaskComplete",
+          "method": "POST",
+          "path": "/api/v1/tasks/:task_id/toggle-complete"
+        }
+      }
+    },
+    "/api/v1/tasks/{task_id}/move": {
+      "post": {
+        "operationId": "moveTask",
+        "summary": "Move task within/across columns or across spaces",
+        "tags": [
+          "tasks"
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveTaskReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskCardDto"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "moveTask",
+          "method": "POST",
+          "path": "/api/v1/tasks/:task_id/move"
+        }
+      }
+    },
+    "/api/v1/tasks/{task_id}/archive": {
+      "post": {
+        "operationId": "archiveTask",
+        "summary": "Archive or unarchive a task",
+        "tags": [
+          "tasks"
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveTaskReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "archiveTask",
+          "method": "POST",
+          "path": "/api/v1/tasks/:task_id/archive"
+        }
+      }
+    },
+    "/api/v1/tasks/{task_id}/restore": {
+      "post": {
+        "operationId": "restoreTask",
+        "summary": "Restore soft-deleted task in place",
+        "tags": [
+          "tasks"
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskCardDto"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "restoreTask",
+          "method": "POST",
+          "path": "/api/v1/tasks/:task_id/restore"
+        }
+      }
+    },
+    "/api/v1/tasks/{task_id}/subtasks": {
+      "post": {
+        "operationId": "createSubtask",
+        "summary": "Add a subtask checklist item",
+        "tags": [
+          "subtasks"
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSubtaskReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubtaskDto"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "createSubtask",
+          "method": "POST",
+          "path": "/api/v1/tasks/:task_id/subtasks"
+        }
+      }
+    },
+    "/api/v1/subtasks/{subtask_id}": {
+      "patch": {
+        "operationId": "updateSubtask",
+        "summary": "Update or toggle a subtask",
+        "tags": [
+          "subtasks"
+        ],
+        "parameters": [
+          {
+            "name": "subtask_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSubtaskReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubtaskDto"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "updateSubtask",
+          "method": "PATCH",
+          "path": "/api/v1/subtasks/:subtask_id"
+        }
+      },
+      "delete": {
+        "operationId": "deleteSubtask",
+        "summary": "Delete a subtask",
+        "tags": [
+          "subtasks"
+        ],
+        "parameters": [
+          {
+            "name": "subtask_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "deleteSubtask",
+          "method": "DELETE",
+          "path": "/api/v1/subtasks/:subtask_id"
+        }
+      }
+    },
+    "/api/v1/tasks/{task_id}/comments": {
+      "post": {
+        "operationId": "createComment",
+        "summary": "Post a comment with @mentions and immutable activity log",
+        "tags": [
+          "comments"
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCommentReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentDto"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "createComment",
+          "method": "POST",
+          "path": "/api/v1/tasks/:task_id/comments"
+        }
+      }
+    },
+    "/api/v1/tasks/batch": {
+      "post": {
+        "operationId": "batchTasks",
+        "summary": "Batch update up to N tasks (D1-safe <=80 param chunking + per-project RBAC)",
+        "tags": [
+          "tasks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchTasksReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchTasksResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "batchTasks",
+          "method": "POST",
+          "path": "/api/v1/tasks/batch"
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/members": {
+      "get": {
+        "operationId": "listProjectMembers",
+        "summary": "List project members, active invites, and pending join requests",
+        "tags": [
+          "collab"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectMembersResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "listProjectMembers",
+          "method": "GET",
+          "path": "/api/v1/projects/:project_id/members"
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/invites": {
+      "post": {
+        "operationId": "createInvite",
+        "summary": "Create an email or shareable link invite",
+        "tags": [
+          "invites"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInviteReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteDto"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "createInvite",
+          "method": "POST",
+          "path": "/api/v1/projects/:project_id/invites"
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/invites/{invite_id}": {
+      "delete": {
+        "operationId": "revokeInvite",
+        "summary": "Revoke an active project invite",
+        "tags": [
+          "invites"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "invite_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "revokeInvite",
+          "method": "DELETE",
+          "path": "/api/v1/projects/:project_id/invites/:invite_id"
+        }
+      }
+    },
+    "/api/v1/invites/{token}/accept": {
+      "post": {
+        "operationId": "acceptInvite",
+        "summary": "Accept a project invite (joins or enters pending approval queue)",
+        "tags": [
+          "invites"
+        ],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptInviteResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "acceptInvite",
+          "method": "POST",
+          "path": "/api/v1/invites/:token/accept"
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/join-requests/{request_id}/review": {
+      "post": {
+        "operationId": "reviewJoinRequest",
+        "summary": "Approve or reject a pending join request",
+        "tags": [
+          "invites"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewJoinRequestReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "reviewJoinRequest",
+          "method": "POST",
+          "path": "/api/v1/projects/:project_id/join-requests/:request_id/review"
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/members/{user_id}": {
+      "patch": {
+        "operationId": "updateMemberRole",
+        "summary": "Update a project member's role (Admin cannot change Owner)",
+        "tags": [
+          "collab"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMemberRoleReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "updateMemberRole",
+          "method": "PATCH",
+          "path": "/api/v1/projects/:project_id/members/:user_id"
+        }
+      },
+      "delete": {
+        "operationId": "removeMember",
+        "summary": "Remove member or leave project with active-task handover guard (409 MEMBER_HAS_ACTIVE_TASKS)",
+        "tags": [
+          "collab"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "removeMember",
+          "method": "DELETE",
+          "path": "/api/v1/projects/:project_id/members/:user_id"
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/columns/{column_id}": {
+      "delete": {
+        "operationId": "deleteColumn",
+        "summary": "Delete column with non-empty guard (409 COLUMN_NOT_EMPTY) or atomic task migration",
+        "tags": [
+          "columns"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "column_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "migrate_to_column_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "deleteColumn",
+          "method": "DELETE",
+          "path": "/api/v1/projects/:project_id/columns/:column_id"
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/trash": {
+      "get": {
+        "operationId": "listTrash",
+        "summary": "List 30-day soft-deleted tasks in project and soft-deleted projects owned by user",
+        "tags": [
+          "trash"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "deleted_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrashListResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "listTrash",
+          "method": "GET",
+          "path": "/api/v1/projects/:project_id/trash"
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/restore": {
+      "post": {
+        "operationId": "restoreProject",
+        "summary": "Restore a soft-deleted project from the 30-day trash",
+        "tags": [
+          "trash"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectBoardResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "restoreProject",
+          "method": "POST",
+          "path": "/api/v1/projects/:project_id/restore"
+        }
+      }
+    },
+    "/api/v1/notifications": {
+      "get": {
+        "operationId": "listNotifications",
+        "summary": "List low-noise user notifications and unread count",
+        "tags": [
+          "notifications"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationsResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "listNotifications",
+          "method": "GET",
+          "path": "/api/v1/notifications"
+        }
+      }
+    },
+    "/api/v1/notifications/read": {
+      "post": {
+        "operationId": "markNotificationsRead",
+        "summary": "Mark specific notifications or all notifications as read",
+        "tags": [
+          "notifications"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkNotificationsReadReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "markNotificationsRead",
+          "method": "POST",
+          "path": "/api/v1/notifications/read"
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/sync": {
+      "post": {
+        "operationId": "syncProject",
+        "summary": "Heartbeat presence lease (30s TTL) and pull incremental board updates + active edit locks",
+        "tags": [
+          "realtime"
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncProjectReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncProjectResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "syncProject",
+          "method": "POST",
+          "path": "/api/v1/projects/:project_id/sync"
+        }
+      }
+    },
+    "/api/v1/tasks/{task_id}/edit-lock/acquire": {
+      "post": {
+        "operationId": "acquireEditLock",
+        "summary": "Acquire description edit lock (45s TTL) or return 423 EDIT_LOCK_HELD",
+        "tags": [
+          "realtime"
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditLockLeaseReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditLockDto"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "acquireEditLock",
+          "method": "POST",
+          "path": "/api/v1/tasks/:task_id/edit-lock/acquire"
+        }
+      }
+    },
+    "/api/v1/tasks/{task_id}/edit-lock/renew": {
+      "post": {
+        "operationId": "renewEditLock",
+        "summary": "Renew active description edit lock (recommended every 15s)",
+        "tags": [
+          "realtime"
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditLockLeaseReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditLockRenewResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "renewEditLock",
+          "method": "POST",
+          "path": "/api/v1/tasks/:task_id/edit-lock/renew"
+        }
+      }
+    },
+    "/api/v1/tasks/{task_id}/edit-lock/release": {
+      "post": {
+        "operationId": "releaseEditLock",
+        "summary": "Release description edit lock on blur or save",
+        "tags": [
+          "realtime"
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditLockLeaseReq"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "releaseEditLock",
+          "method": "POST",
+          "path": "/api/v1/tasks/:task_id/edit-lock/release"
+        }
+      }
+    },
+    "/api/v1/search": {
+      "get": {
+        "operationId": "searchTasks",
+        "summary": "Global FTS5 instant search scoped strictly to user's visible projects",
+        "tags": [
+          "search"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assignee_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResp"
+                }
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "searchTasks",
+          "method": "GET",
+          "path": "/api/v1/search"
+        }
+      }
+    },
+    "/api/v1/tasks/{task_id}/attachments": {
+      "post": {
+        "operationId": "uploadAttachment",
+        "summary": "Upload a file attachment (<=10MB, strict MIME allowlist)",
+        "tags": [
+          "attachments"
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "uploadAttachment",
+          "method": "POST",
+          "path": "/api/v1/tasks/:task_id/attachments"
+        }
+      }
+    },
+    "/api/v1/attachments/{attachment_id}/download": {
+      "get": {
+        "operationId": "downloadAttachment",
+        "summary": "Download attachment bytes with X-Content-Type-Options: nosniff",
+        "tags": [
+          "attachments"
+        ],
+        "parameters": [
+          {
+            "name": "attachment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "downloadAttachment",
+          "method": "GET",
+          "path": "/api/v1/attachments/:attachment_id/download"
+        }
+      }
+    },
+    "/api/v1/attachments/{attachment_id}": {
+      "delete": {
+        "operationId": "deleteAttachment",
+        "summary": "Delete an attachment from database and BlobStore",
+        "tags": [
+          "attachments"
+        ],
+        "parameters": [
+          {
+            "name": "attachment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-ciallo-eden": {
+          "operationId": "deleteAttachment",
+          "method": "DELETE",
+          "path": "/api/v1/attachments/:attachment_id"
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HealthResp": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "service": {
+            "type": "string"
+          },
+          "runtime": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "service",
+          "runtime",
+          "version"
+        ],
+        "x-ciallo-schema-id": "HealthResp"
+      },
+      "CsrfTokenResp": {
+        "type": "object",
+        "properties": {
+          "csrf_token": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "csrf_token"
+        ],
+        "x-ciallo-schema-id": "CsrfTokenResp"
+      },
+      "RegisterReq": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160
+          },
+          "password": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 128
+          },
+          "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "timezone": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "email",
+          "password",
+          "display_name"
+        ],
+        "x-ciallo-schema-id": "RegisterReq"
+      },
+      "UserProfileDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "avatar_color": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "email",
+          "display_name",
+          "avatar_color",
+          "timezone"
+        ],
+        "x-ciallo-schema-id": "UserProfileDto"
+      },
+      "LoginReq": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "email",
+          "password"
+        ],
+        "x-ciallo-schema-id": "LoginReq"
+      },
+      "BootstrapCountsDto": {
+        "type": "object",
+        "properties": {
+          "inbox": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "format": "int32"
+          },
+          "today": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "format": "int32"
+          },
+          "upcoming": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "format": "int32"
+          },
+          "created_by_me": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "format": "int32"
+          },
+          "unread_notifications": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "inbox",
+          "today",
+          "upcoming",
+          "created_by_me",
+          "unread_notifications"
+        ],
+        "x-ciallo-schema-id": "BootstrapCountsDto"
+      },
+      "ProjectSidebarItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "default_view": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "is_starred": {
+            "type": "boolean"
+          },
+          "is_pinned": {
+            "type": "boolean"
+          },
+          "sidebar_position": {
+            "type": "string"
+          },
+          "open_task_count": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "color",
+          "default_view",
+          "role",
+          "is_starred",
+          "is_pinned",
+          "sidebar_position",
+          "open_task_count"
+        ],
+        "x-ciallo-schema-id": "ProjectSidebarItemDto"
+      },
+      "BootstrapResp": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserProfileDto"
+          },
+          "csrf_token": {
+            "type": "string"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/BootstrapCountsDto"
+          },
+          "inbox_project_id": {
+            "type": "string"
+          },
+          "private_lists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectSidebarItemDto"
+            }
+          },
+          "shared_projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectSidebarItemDto"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "user",
+          "csrf_token",
+          "counts",
+          "inbox_project_id",
+          "private_lists",
+          "shared_projects"
+        ],
+        "x-ciallo-schema-id": "BootstrapResp"
+      },
+      "UpdateProfileReq": {
+        "type": "object",
+        "properties": {
+          "display_name": {
+            "type": "string"
+          },
+          "avatar_color": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "x-ciallo-schema-id": "UpdateProfileReq"
+      },
+      "InvitePreviewResp": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string"
+          },
+          "project_name": {
+            "type": "string"
+          },
+          "project_color": {
+            "type": "string"
+          },
+          "preset_role": {
+            "type": "string"
+          },
+          "requires_approval": {
+            "type": "boolean"
+          },
+          "expired": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "project_id",
+          "project_name",
+          "project_color",
+          "preset_role",
+          "requires_approval",
+          "expired"
+        ],
+        "x-ciallo-schema-id": "InvitePreviewResp"
+      },
+      "ProjectSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "announcement": {
+            "type": "string"
+          },
+          "default_view": {
+            "type": "string"
+          },
+          "viewer_can_comment": {
+            "type": "boolean"
+          },
+          "owner_id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "color",
+          "announcement",
+          "default_view",
+          "viewer_can_comment",
+          "owner_id",
+          "role"
+        ],
+        "x-ciallo-schema-id": "ProjectSummaryDto"
+      },
+      "ColumnDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string"
+          },
+          "wip_limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647,
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_done_column": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "project_id",
+          "name",
+          "color",
+          "position",
+          "wip_limit",
+          "is_done_column"
+        ],
+        "x-ciallo-schema-id": "ColumnDto"
+      },
+      "UserBriefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "avatar_color": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "display_name",
+          "avatar_color"
+        ],
+        "x-ciallo-schema-id": "UserBriefDto"
+      },
+      "TagDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "project_id",
+          "name",
+          "color"
+        ],
+        "x-ciallo-schema-id": "TagDto"
+      },
+      "TaskCardDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "project_name": {
+            "type": "string"
+          },
+          "project_kind": {
+            "type": "string"
+          },
+          "project_color": {
+            "type": "string"
+          },
+          "column_id": {
+            "type": "string"
+          },
+          "column_name": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "has_description": {
+            "type": "boolean"
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "format": "int32"
+          },
+          "due_at_ms": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "int64",
+                "pattern": "^-?[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "planned_today_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "completed_at_ms": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "int64",
+                "pattern": "^-?[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "position": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "format": "int32"
+          },
+          "subtask_done": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "format": "int32"
+          },
+          "subtask_total": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "format": "int32"
+          },
+          "comment_count": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "format": "int32"
+          },
+          "assignees": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserBriefDto"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TagDto"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "project_id",
+          "project_name",
+          "project_kind",
+          "project_color",
+          "column_id",
+          "column_name",
+          "title",
+          "has_description",
+          "priority",
+          "due_at_ms",
+          "planned_today_date",
+          "completed_at_ms",
+          "position",
+          "version",
+          "subtask_done",
+          "subtask_total",
+          "comment_count",
+          "assignees",
+          "tags"
+        ],
+        "x-ciallo-schema-id": "TaskCardDto"
+      },
+      "InboxViewResp": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "$ref": "#/components/schemas/ProjectSummaryDto"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ColumnDto"
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskCardDto"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "project",
+          "columns",
+          "tasks"
+        ],
+        "x-ciallo-schema-id": "InboxViewResp"
+      },
+      "TodayViewResp": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "overdue_tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskCardDto"
+            }
+          },
+          "today_due_tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskCardDto"
+            }
+          },
+          "planned_today_tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskCardDto"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "overdue_tasks",
+          "today_due_tasks",
+          "planned_today_tasks"
+        ],
+        "x-ciallo-schema-id": "TodayViewResp"
+      },
+      "UpcomingGroupDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskCardDto"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "label",
+          "tasks"
+        ],
+        "x-ciallo-schema-id": "UpcomingGroupDto"
+      },
+      "UpcomingViewResp": {
+        "type": "object",
+        "properties": {
+          "from_date": {
+            "type": "string"
+          },
+          "days": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "format": "int32"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UpcomingGroupDto"
+            }
+          },
+          "later_tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskCardDto"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "from_date",
+          "days",
+          "groups",
+          "later_tasks"
+        ],
+        "x-ciallo-schema-id": "UpcomingViewResp"
+      },
+      "CreatedByMeResp": {
+        "type": "object",
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskCardDto"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "tasks"
+        ],
+        "x-ciallo-schema-id": "CreatedByMeResp"
+      },
+      "ProjectTemplateDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "default_view": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "name",
+          "description",
+          "default_view",
+          "columns"
+        ],
+        "x-ciallo-schema-id": "ProjectTemplateDto"
+      },
+      "TemplateListResp": {
+        "type": "object",
+        "properties": {
+          "templates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectTemplateDto"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "templates"
+        ],
+        "x-ciallo-schema-id": "TemplateListResp"
+      },
+      "CreateProjectReq": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "color": {
+            "type": "string"
+          },
+          "announcement": {
+            "type": "string"
+          },
+          "default_view": {
+            "type": "string"
+          },
+          "template_key": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "name"
+        ],
+        "x-ciallo-schema-id": "CreateProjectReq"
+      },
+      "ProjectMemberDto": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "avatar_color": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "joined_at_ms": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "user_id",
+          "email",
+          "display_name",
+          "avatar_color",
+          "role",
+          "joined_at_ms"
+        ],
+        "x-ciallo-schema-id": "ProjectMemberDto"
+      },
+      "ProjectBoardResp": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "$ref": "#/components/schemas/ProjectSummaryDto"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ColumnDto"
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskCardDto"
+            }
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectMemberDto"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TagDto"
+            }
+          },
+          "older_done_count": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "project",
+          "columns",
+          "tasks",
+          "members",
+          "tags",
+          "older_done_count"
+        ],
+        "x-ciallo-schema-id": "ProjectBoardResp"
+      },
+      "UpdateProjectReq": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "announcement": {
+            "type": "string"
+          },
+          "default_view": {
+            "type": "string"
+          },
+          "viewer_can_comment": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "x-ciallo-schema-id": "UpdateProjectReq"
+      },
+      "UpdateProjectPreferencesReq": {
+        "type": "object",
+        "properties": {
+          "is_starred": {
+            "type": "boolean"
+          },
+          "is_pinned": {
+            "type": "boolean"
+          },
+          "sidebar_position": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "x-ciallo-schema-id": "UpdateProjectPreferencesReq"
+      },
+      "TransferOwnershipReq": {
+        "type": "object",
+        "properties": {
+          "new_owner_user_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "new_owner_user_id"
+        ],
+        "x-ciallo-schema-id": "TransferOwnershipReq"
+      },
+      "DeletedProjectResp": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string"
+          },
+          "deleted_at_ms": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "project_id",
+          "deleted_at_ms"
+        ],
+        "x-ciallo-schema-id": "DeletedProjectResp"
+      },
+      "CreateColumnReq": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "color": {
+            "type": "string"
+          },
+          "wip_limit": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "format": "int32"
+          },
+          "after_column_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "x-ciallo-schema-id": "CreateColumnReq"
+      },
+      "UpdateColumnReq": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "wip_limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647,
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "position": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "x-ciallo-schema-id": "UpdateColumnReq"
+      },
+      "CreateTagReq": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "color": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "color"
+        ],
+        "x-ciallo-schema-id": "CreateTagReq"
+      },
+      "UpdateTagReq": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "x-ciallo-schema-id": "UpdateTagReq"
+      },
+      "CreateTaskReq": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "column_id": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "due_at_ms": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$"
+          },
+          "remind_at_ms": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$"
+          },
+          "planned_today_date": {
+            "type": "string"
+          },
+          "description_md": {
+            "type": "string"
+          },
+          "assignee_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tag_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "insert_at": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "title"
+        ],
+        "x-ciallo-schema-id": "CreateTaskReq"
+      },
+      "SubtaskDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "task_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "is_done": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "task_id",
+          "title",
+          "is_done",
+          "position"
+        ],
+        "x-ciallo-schema-id": "SubtaskDto"
+      },
+      "AttachmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "task_id": {
+            "type": "string"
+          },
+          "comment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "uploader_id": {
+            "type": "string"
+          },
+          "file_name": {
+            "type": "string"
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "size_bytes": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$"
+          },
+          "created_at_ms": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "project_id",
+          "task_id",
+          "comment_id",
+          "uploader_id",
+          "file_name",
+          "content_type",
+          "size_bytes",
+          "created_at_ms"
+        ],
+        "x-ciallo-schema-id": "AttachmentDto"
+      },
+      "CommentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "task_id": {
+            "type": "string"
+          },
+          "author_id": {
+            "type": "string"
+          },
+          "author_name": {
+            "type": "string"
+          },
+          "author_avatar_color": {
+            "type": "string"
+          },
+          "body_md": {
+            "type": "string"
+          },
+          "mentioned_user_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "created_at_ms": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "task_id",
+          "author_id",
+          "author_name",
+          "author_avatar_color",
+          "body_md",
+          "mentioned_user_ids",
+          "created_at_ms"
+        ],
+        "x-ciallo-schema-id": "CommentDto"
+      },
+      "ActivityLogDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actor_id": {
+            "type": "string"
+          },
+          "actor_name": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "payload_json": {
+            "type": "string"
+          },
+          "created_at_ms": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "project_id",
+          "task_id",
+          "actor_id",
+          "actor_name",
+          "action",
+          "payload_json",
+          "created_at_ms"
+        ],
+        "x-ciallo-schema-id": "ActivityLogDto"
+      },
+      "EditLockDto": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "field_name": {
+            "type": "string"
+          },
+          "holder_user_id": {
+            "type": "string"
+          },
+          "holder_name": {
+            "type": "string"
+          },
+          "lease_token": {
+            "type": "string"
+          },
+          "expires_at_ms": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "task_id",
+          "field_name",
+          "holder_user_id",
+          "holder_name",
+          "lease_token",
+          "expires_at_ms"
+        ],
+        "x-ciallo-schema-id": "EditLockDto"
+      },
+      "TaskDetailResp": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "$ref": "#/components/schemas/TaskCardDto"
+          },
+          "description_md": {
+            "type": "string"
+          },
+          "subtasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubtaskDto"
+            }
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttachmentDto"
+            }
+          },
+          "comments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommentDto"
+            }
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityLogDto"
+            }
+          },
+          "edit_lock": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EditLockDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "task",
+          "description_md",
+          "subtasks",
+          "attachments",
+          "comments",
+          "activities",
+          "edit_lock"
+        ],
+        "x-ciallo-schema-id": "TaskDetailResp"
+      },
+      "UpdateTaskReq": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description_md": {
+            "type": "string"
+          },
+          "lease_token": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "due_at_ms": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "int64",
+                "pattern": "^-?[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "remind_at_ms": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "int64",
+                "pattern": "^-?[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "planned_today_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assignee_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "primary_assignee_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tag_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "version"
+        ],
+        "x-ciallo-schema-id": "UpdateTaskReq"
+      },
+      "ToggleCompleteReq": {
+        "type": "object",
+        "properties": {
+          "completed": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "completed",
+          "version"
+        ],
+        "x-ciallo-schema-id": "ToggleCompleteReq"
+      },
+      "MoveTaskReq": {
+        "type": "object",
+        "properties": {
+          "target_project_id": {
+            "type": "string"
+          },
+          "target_column_id": {
+            "type": "string"
+          },
+          "before_task_id": {
+            "type": "string"
+          },
+          "after_task_id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "target_column_id",
+          "version"
+        ],
+        "x-ciallo-schema-id": "MoveTaskReq"
+      },
+      "ArchiveTaskReq": {
+        "type": "object",
+        "properties": {
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "archived"
+        ],
+        "x-ciallo-schema-id": "ArchiveTaskReq"
+      },
+      "DeletedTaskResp": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "deleted_at_ms": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "task_id",
+          "deleted_at_ms"
+        ],
+        "x-ciallo-schema-id": "DeletedTaskResp"
+      },
+      "CreateSubtaskReq": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "title"
+        ],
+        "x-ciallo-schema-id": "CreateSubtaskReq"
+      },
+      "UpdateSubtaskReq": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "is_done": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "x-ciallo-schema-id": "UpdateSubtaskReq"
+      },
+      "CreateCommentReq": {
+        "type": "object",
+        "properties": {
+          "body_md": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "mentioned_user_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "attachment_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "body_md"
+        ],
+        "x-ciallo-schema-id": "CreateCommentReq"
+      },
+      "BatchTasksReq": {
+        "type": "object",
+        "properties": {
+          "task_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "op": {
+            "type": "string"
+          },
+          "assignee_id": {
+            "type": "string"
+          },
+          "shift_days": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "format": "int32"
+          },
+          "target_column_id": {
+            "type": "string"
+          },
+          "tag_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "task_ids",
+          "op"
+        ],
+        "x-ciallo-schema-id": "BatchTasksReq"
+      },
+      "BatchTasksResp": {
+        "type": "object",
+        "properties": {
+          "updated_count": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "updated_count"
+        ],
+        "x-ciallo-schema-id": "BatchTasksResp"
+      },
+      "InviteDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "target_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "token": {
+            "type": "string"
+          },
+          "preset_role": {
+            "type": "string"
+          },
+          "requires_approval": {
+            "type": "boolean"
+          },
+          "expires_at_ms": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$"
+          },
+          "created_at_ms": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "project_id",
+          "kind",
+          "target_email",
+          "token",
+          "preset_role",
+          "requires_approval",
+          "expires_at_ms",
+          "created_at_ms"
+        ],
+        "x-ciallo-schema-id": "InviteDto"
+      },
+      "JoinRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "created_at_ms": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "project_id",
+          "user_id",
+          "email",
+          "display_name",
+          "status",
+          "created_at_ms"
+        ],
+        "x-ciallo-schema-id": "JoinRequestDto"
+      },
+      "ProjectMembersResp": {
+        "type": "object",
+        "properties": {
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectMemberDto"
+            }
+          },
+          "invites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InviteDto"
+            }
+          },
+          "join_requests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JoinRequestDto"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "members",
+          "invites",
+          "join_requests"
+        ],
+        "x-ciallo-schema-id": "ProjectMembersResp"
+      },
+      "CreateInviteReq": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "target_email": {
+            "type": "string"
+          },
+          "preset_role": {
+            "type": "string"
+          },
+          "requires_approval": {
+            "type": "boolean"
+          },
+          "expires_in_hours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 720
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "preset_role",
+          "requires_approval"
+        ],
+        "x-ciallo-schema-id": "CreateInviteReq"
+      },
+      "AcceptInviteResp": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "project_id"
+        ],
+        "x-ciallo-schema-id": "AcceptInviteResp"
+      },
+      "ReviewJoinRequestReq": {
+        "type": "object",
+        "properties": {
+          "approve": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "approve"
+        ],
+        "x-ciallo-schema-id": "ReviewJoinRequestReq"
+      },
+      "UpdateMemberRoleReq": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "role"
+        ],
+        "x-ciallo-schema-id": "UpdateMemberRoleReq"
+      },
+      "TrashTaskItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "deleted_at_ms": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$"
+          },
+          "deleted_by_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "deleted_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "deleted_at_ms",
+          "deleted_by_id",
+          "deleted_by_name"
+        ],
+        "x-ciallo-schema-id": "TrashTaskItemDto"
+      },
+      "TrashProjectItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "deleted_at_ms": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "color",
+          "deleted_at_ms"
+        ],
+        "x-ciallo-schema-id": "TrashProjectItemDto"
+      },
+      "TrashListResp": {
+        "type": "object",
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrashTaskItemDto"
+            }
+          },
+          "deleted_projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrashProjectItemDto"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "tasks",
+          "deleted_projects"
+        ],
+        "x-ciallo-schema-id": "TrashListResp"
+      },
+      "NotificationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "read_at_ms": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "int64",
+                "pattern": "^-?[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at_ms": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "project_id",
+          "task_id",
+          "actor_name",
+          "kind",
+          "title",
+          "body",
+          "read_at_ms",
+          "created_at_ms"
+        ],
+        "x-ciallo-schema-id": "NotificationDto"
+      },
+      "NotificationsResp": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationDto"
+            }
+          },
+          "unread_count": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "unread_count"
+        ],
+        "x-ciallo-schema-id": "NotificationsResp"
+      },
+      "MarkNotificationsReadReq": {
+        "type": "object",
+        "properties": {
+          "notification_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mark_all": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "x-ciallo-schema-id": "MarkNotificationsReadReq"
+      },
+      "SyncProjectReq": {
+        "type": "object",
+        "properties": {
+          "active_task_id": {
+            "type": "string"
+          },
+          "since_updated_at_ms": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$"
+          }
+        },
+        "additionalProperties": false,
+        "x-ciallo-schema-id": "SyncProjectReq"
+      },
+      "PresenceMemberDto": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "avatar_color": {
+            "type": "string"
+          },
+          "active_task_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expires_at_ms": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "user_id",
+          "display_name",
+          "avatar_color",
+          "active_task_id",
+          "expires_at_ms"
+        ],
+        "x-ciallo-schema-id": "PresenceMemberDto"
+      },
+      "SyncProjectResp": {
+        "type": "object",
+        "properties": {
+          "server_time_ms": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$"
+          },
+          "online_members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PresenceMemberDto"
+            }
+          },
+          "changed_tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskCardDto"
+            }
+          },
+          "deleted_task_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "active_locks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditLockDto"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "server_time_ms",
+          "online_members",
+          "changed_tasks",
+          "deleted_task_ids",
+          "active_locks"
+        ],
+        "x-ciallo-schema-id": "SyncProjectResp"
+      },
+      "EditLockLeaseReq": {
+        "type": "object",
+        "properties": {
+          "lease_token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "lease_token"
+        ],
+        "x-ciallo-schema-id": "EditLockLeaseReq"
+      },
+      "EditLockRenewResp": {
+        "type": "object",
+        "properties": {
+          "renewed": {
+            "type": "boolean"
+          },
+          "expires_at_ms": {
+            "type": "string",
+            "format": "int64",
+            "pattern": "^-?[0-9]+$"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "renewed",
+          "expires_at_ms"
+        ],
+        "x-ciallo-schema-id": "EditLockRenewResp"
+      },
+      "SearchResp": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskCardDto"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "x-ciallo-schema-id": "SearchResp"
+      }
+    }
+  }
+}
